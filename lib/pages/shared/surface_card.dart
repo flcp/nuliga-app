@@ -70,10 +70,6 @@ class SurfaceCard extends StatelessWidget {
       context,
     ).colorScheme.onPrimaryContainer.withAlpha(150);
 
-    final chevronColor = Theme.of(
-      context,
-    ).colorScheme.onPrimaryContainer.withAlpha(100);
-
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(

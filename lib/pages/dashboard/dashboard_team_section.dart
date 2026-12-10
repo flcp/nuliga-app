@@ -4,9 +4,9 @@ import 'package:nuliga_app/pages/dashboard/dashboard_section.dart';
 import 'package:nuliga_app/pages/dashboard/last-matches/last_matches.dart';
 import 'package:nuliga_app/pages/dashboard/league-info/league_info.dart';
 import 'package:nuliga_app/pages/dashboard/next-matches/next_matches.dart';
-import 'package:nuliga_app/pages/shared/constants.dart';
 import 'package:nuliga_app/pages/team-details/team_details_page.dart';
 import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
+import 'package:nuliga_app/pages/dashboard/league-info/league_overview_cards.dart';
 
 class DashboardTeamSection extends StatefulWidget {
   final FollowedClub team;
@@ -29,9 +29,11 @@ class _DashboardTeamSectionState extends State<DashboardTeamSection>
       mainAxisSize: MainAxisSize.min,
       children: [
         LeagueInfo(team: widget.team),
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
         NextMatches(matchesUrl: widget.team.matchesUrl, team: widget.team),
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
+        LeagueOverviewCards(team: widget.team),
+        const SizedBox(height: 16),
         DashboardSection(
           title: localization.last,
           child: LastMatches(team: widget.team),

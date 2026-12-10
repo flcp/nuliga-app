@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nuliga_app/bottom_navigation.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
+import 'package:nuliga_app/pages/shared/constants.dart';
 import 'package:nuliga_app/services/followed-teams/followed_teams_provider.dart';
 import 'package:nuliga_app/services/localization/localization_provider.dart';
 import 'package:provider/provider.dart';
@@ -34,7 +35,7 @@ class NeoligaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var backgroundColor = Color(0xfffbf8f3);
+    var backgroundColor = Constants.boneBackground;
 
     return MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -47,9 +48,16 @@ class NeoligaApp extends StatelessWidget {
           brightness: Brightness.light,
         ),
         scaffoldBackgroundColor: backgroundColor,
-        appBarTheme: AppBarTheme(backgroundColor: backgroundColor),
+        appBarTheme: AppBarTheme(
+          backgroundColor: backgroundColor,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
+        ),
+        bottomNavigationBarTheme: BottomNavigationBarThemeData(
+          backgroundColor: backgroundColor,
+        ),
         cardTheme: CardThemeData(
-          color: Colors.white,
+          color: Constants.cardSurface,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20.0),

@@ -7,11 +7,13 @@ import 'package:nuliga_app/services/shared/http_urls.dart';
 class NextMatchesLocationIndicatorButton extends StatefulWidget {
   final FutureMatch match;
   final String homeTeamName;
+  final Color? color;
 
   const NextMatchesLocationIndicatorButton({
     required this.match,
     super.key,
     required this.homeTeamName,
+    this.color,
   });
 
   @override
@@ -33,9 +35,7 @@ class _NextMatchesLocationIndicatorButtonState
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(
-      context,
-    ).colorScheme.onPrimaryContainer.withAlpha(50);
+    final color = Theme.of(context).colorScheme.onPrimaryContainer;
 
     if (widget.match.homeTeam == widget.homeTeamName) {
       return Icon(Icons.home, color: color);

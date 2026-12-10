@@ -26,6 +26,7 @@ class SquareSurfaceCard extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: 1,
         child: SurfaceCard(
+          highlighted: highlighted,
           padding: const EdgeInsets.fromLTRB(
             Constants.bigCardPadding,
             Constants.bigCardPadding,
@@ -53,6 +54,7 @@ class SurfaceCard extends StatelessWidget {
     this.titleTrailing,
     this.subtitle = "",
     this.padding = const EdgeInsets.all(4),
+    this.highlighted = false,
   });
 
   final VoidCallback? onTap;
@@ -61,14 +63,17 @@ class SurfaceCard extends StatelessWidget {
   final Widget? titleLeading;
   final Widget child;
   final String subtitle;
+  final bool highlighted;
 
   final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
-    final greyedOutColor = Theme.of(
-      context,
-    ).colorScheme.onPrimaryContainer.withAlpha(150);
+    final theme = Theme.of(context);
+    final foregroundColor = theme.cardTheme.color ?? theme.colorScheme.surface;
+    final greyedOutColor = highlighted
+        ? foregroundColor.withAlpha(200)
+        : theme.colorScheme.onPrimaryContainer.withAlpha(150);
 
     return InkWell(
       onTap: onTap,
@@ -83,7 +88,9 @@ class SurfaceCard extends StatelessWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: Theme.of(context).cardTheme.color,
+          color: highlighted
+              ? theme.colorScheme.onSurface
+              : theme.cardTheme.color,
           borderRadius: BorderRadius.circular(
             Theme.of(context).cardTheme.shape is RoundedRectangleBorder
                 ? (Theme.of(context).cardTheme.shape as RoundedRectangleBorder)
@@ -94,53 +101,74 @@ class SurfaceCard extends StatelessWidget {
                 : 16.0,
           ),
         ),
-        child: Padding(
-          padding: padding,
-          child: Row(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.max,
-                  children: [
-                    Row(
+        child: Theme(
+          data: highlighted
+              ? theme.copyWith(
+                  colorScheme: theme.colorScheme.copyWith(
+                    surface: theme.colorScheme.onSurface,
+                    onSurface: foregroundColor,
+                    onSurfaceVariant: foregroundColor,
+                    onPrimaryContainer: foregroundColor,
+                  ),
+                  textTheme: theme.textTheme.apply(
+                    bodyColor: foregroundColor,
+                    displayColor: foregroundColor,
+                  ),
+                  iconTheme: theme.iconTheme.copyWith(color: foregroundColor),
+                )
+              : theme,
+          child: DefaultTextStyle.merge(
+            style: highlighted
+                ? TextStyle(color: foregroundColor)
+                : const TextStyle(),
+            child: Padding(
+              padding: padding,
+              child: Row(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.max,
                       children: [
-                        ?titleLeading,
-                        if (title.isNotEmpty)
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: Theme.of(context).textTheme.bodyLarge
-                                  ?.copyWith(color: greyedOutColor),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ?titleLeading,
+                            if (title.isNotEmpty)
+                              Expanded(
+                                child: Text(
+                                  title,
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(color: greyedOutColor),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ?titleTrailing,
+                          ],
+                        ),
+                        SizedBox(height: 4),
+                        child,
+                        if (subtitle.isNotEmpty) ...[
+                          Text(
+                            subtitle,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: greyedOutColor),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ?titleTrailing,
+                        ],
                       ],
                     ),
-                    SizedBox(height: 4),
-                    child,
-                    if (subtitle.isNotEmpty) ...[
-                      Text(
-                        subtitle,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(color: greyedOutColor),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ],
-                ),
+                  ),
+                  // if (onTap != null) Icon(Icons.chevron_right, color: chevronColor),
+                ],
               ),
-              // if (onTap != null) Icon(Icons.chevron_right, color: chevronColor),
-            ],
+            ),
           ),
         ),
       ),

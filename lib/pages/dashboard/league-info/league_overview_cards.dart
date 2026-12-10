@@ -81,7 +81,6 @@ class _LeagueOverviewCardsState extends State<LeagueOverviewCards> {
                   child: SquareSurfaceCard(
                     title: localization.rank,
                     onTap: () => navigateToTeamDetails(context),
-                    highlighted: true,
                     child: Text(
                       '${shortRank.rank}.',
                       style: Theme.of(context).textTheme.displayMedium!

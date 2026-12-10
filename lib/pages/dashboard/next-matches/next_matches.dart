@@ -96,45 +96,48 @@ class _NextMatchesState extends State<NextMatches> {
               ),
               SizedBox(height: 8),
               SurfaceCard(
-                child: Padding(
-                  padding: EdgeInsets.all(Constants.bigCardPadding),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 16,
-                    children: [
-                      ...nextTwoMatches.map(
-                        (match) => InkWell(
-                          onTap: () => goToMatch(match, widget.team.name),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "${match.time.hour}:${match.time.minute.toString().padLeft(2, "0")}",
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
-                                  ),
-                                  Text(
-                                    match.getOpponent(widget.team.name),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleMedium,
-                                  ),
-                                ],
-                              ),
-                              NextMatchesLocationIndicatorButton(
-                                match: match,
-                                homeTeamName: widget.team.name,
-                              ),
-                            ],
+                highlighted: true,
+                child: Builder(
+                  builder: (context) => Padding(
+                    padding: EdgeInsets.all(Constants.bigCardPadding),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 16,
+                      children: [
+                        ...nextTwoMatches.map(
+                          (match) => InkWell(
+                            onTap: () => goToMatch(match, widget.team.name),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "${match.time.hour}:${match.time.minute.toString().padLeft(2, "0")}",
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
+                                    ),
+                                    Text(
+                                      match.getOpponent(widget.team.name),
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
+                                  ],
+                                ),
+                                NextMatchesLocationIndicatorButton(
+                                  match: match,
+                                  homeTeamName: widget.team.name,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -30,7 +30,14 @@ class _DashboardTeamSectionState extends State<DashboardTeamSection>
       children: [
         LeagueInfo(team: widget.team),
         const SizedBox(height: 16),
-        NextMatches(matchesUrl: widget.team.matchesUrl, team: widget.team),
+        DashboardSection(
+          title: localization.next,
+          child: NextMatches(
+            matchesUrl: widget.team.matchesUrl,
+            team: widget.team,
+          ),
+          onViewAll: () => goToNextMatches(widget.team),
+        ),
         const SizedBox(height: 16),
         LeagueOverviewCards(team: widget.team),
         const SizedBox(height: 16),
@@ -41,6 +48,13 @@ class _DashboardTeamSectionState extends State<DashboardTeamSection>
         ),
         SizedBox(height: 48),
       ],
+    );
+  }
+
+  void goToNextMatches(FollowedClub team) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => TeamDetailsPage(team: team)),
     );
   }
 

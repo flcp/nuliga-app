@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:nuliga_app/bottom_navigation.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/shared/constants.dart';
@@ -15,17 +16,18 @@ void main() async {
   final localizationProvider = LocalizationProvider();
 
   runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider<FollowedTeamsProvider>.value(
-          value: followedTeamsProvider,
-        ),
-        ChangeNotifierProvider<LocalizationProvider>.value(
-          value: localizationProvider,
-        ),
-      ],
-
-      child: NeoligaApp(),
+    ProviderScope(
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider<FollowedTeamsProvider>.value(
+            value: followedTeamsProvider,
+          ),
+          ChangeNotifierProvider<LocalizationProvider>.value(
+            value: localizationProvider,
+          ),
+        ],
+        child: NeoligaApp(),
+      ),
     ),
   );
 }

@@ -74,6 +74,7 @@
   "leagueTableError": "Die Tabelle konnte nicht geladen werden. Bitte aktualisieren.",
   "matchResultError": "Das Spielergebnis konnte nicht geladen werden.",
   "locationError": "Der Spielort konnte nicht geladen werden.",
+  "matchdayError": "Die Spieltage konnten nicht geladen werden.",
   "followedClubs": "Vereine",
   "language": "Sprache",
   "languageGerman": "Deutsch",

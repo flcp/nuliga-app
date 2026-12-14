@@ -536,6 +536,12 @@ abstract class AppLocalizations {
   /// **'Could not load location.'**
   String get locationError;
 
+  /// Error shown when matchdays cannot be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load matchdays.'**
+  String get matchdayError;
+
   /// Settings group title for followed clubs
   ///
   /// In en, this message translates to:

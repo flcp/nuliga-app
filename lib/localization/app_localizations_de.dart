@@ -249,6 +249,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get locationError => 'Der Spielort konnte nicht geladen werden.';
 
   @override
+  String get matchdayError => 'Die Spieltage konnten nicht geladen werden.';
+
+  @override
   String get followedClubs => 'Vereine';
 
   @override

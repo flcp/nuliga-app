@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show AsyncValueExtensions, ConsumerWidget, WidgetRef;
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/match-result/match_result_page.dart';
 import 'package:nuliga_app/pages/next-match/next_match_page.dart';
@@ -8,42 +10,85 @@ import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
 import 'package:nuliga_app/services/followed-teams/followed_teams_provider.dart';
 import 'package:nuliga_app/services/matches/next-matchday/model/matchday_overview.dart';
 import 'package:nuliga_app/services/matches/next-matchday/model/merged_team_match.dart';
-import 'package:nuliga_app/services/matches/next-matchday/next_matchday_overview_service.dart';
-import 'package:nuliga_app/services/shared/future_async_snapshot.dart';
+import 'package:nuliga_app/services/matches/next-matchday/next_matchday_overview_riverpod.dart';
 import 'package:provider/provider.dart';
 import 'package:nuliga_app/services/shared/date.dart';
 
-class NextMatchdayOverviewPage extends StatefulWidget {
+class NextMatchdayOverviewPage extends ConsumerWidget {
   const NextMatchdayOverviewPage({super.key});
 
   @override
-  State<NextMatchdayOverviewPage> createState() =>
-      _NextMatchdayOverviewPageState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final teams = context.watch<FollowedTeamsProvider>().followedTeams;
+    final query = NextMatchdayQuery(teams);
+    final matchdays = ref.watch(nextMatchdayOverviewProvider(query));
+
+    return matchdays.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stackTrace) =>
+          Center(child: Text(AppLocalizations.of(context)!.matchdayError)),
+      data: (days) {
+        if (days.isEmpty) {
+          return const Center(child: NothingToDisplayIndicator());
+        }
+        return _MatchdayPages(
+          key: ValueKey(query),
+          teams: query.teams,
+          matchdays: days,
+        );
+      },
+    );
+  }
 }
 
-class _NextMatchdayOverviewPageState extends State<NextMatchdayOverviewPage> {
-  final NextMatchdayOverviewService _nextMatchdayOverviewService =
-      NextMatchdayOverviewService();
-  final PageController _pageController = PageController(initialPage: 0);
+class _MatchdayPages extends StatefulWidget {
+  const _MatchdayPages({
+    super.key,
+    required this.teams,
+    required this.matchdays,
+  });
 
-  late Future<List<MatchdayOverview>> _matchdaysFuture;
-  String? _currentTeamsHash;
-  int _selectedMatchdayIndex = 0;
+  final List<FollowedClub> teams;
+  final List<MatchdayOverview> matchdays;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  State<_MatchdayPages> createState() => _MatchdayPagesState();
+}
 
-    final teams = context.watch<FollowedTeamsProvider>().followedTeams;
-    final newHash = buildHash(teams);
+class _MatchdayPagesState extends State<_MatchdayPages> {
+  late final PageController _pageController;
+  late int _selectedMatchdayIndex;
 
-    if (_currentTeamsHash == newHash) {
-      return;
+  @override
+  void initState() {
+    super.initState();
+    _selectedMatchdayIndex = _defaultMatchdayIndex(widget.matchdays);
+    _pageController = PageController(
+      initialPage: _selectedMatchdayIndex,
+      keepPage: false,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _MatchdayPages oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.matchdays, widget.matchdays)) return;
+
+    final selectedDate = oldWidget.matchdays[_selectedMatchdayIndex].date;
+    final newIndex = widget.matchdays.indexWhere(
+      (matchday) => matchday.date == selectedDate,
+    );
+    final selectedIndex = newIndex < 0
+        ? _defaultMatchdayIndex(widget.matchdays)
+        : newIndex;
+    if (selectedIndex != _selectedMatchdayIndex) {
+      _selectedMatchdayIndex = selectedIndex;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageController.hasClients) {
+          _pageController.jumpToPage(_selectedMatchdayIndex);
+        }
+      });
     }
-
-    _currentTeamsHash = newHash;
-    _selectedMatchdayIndex = 0;
-    _matchdaysFuture = _loadMatchdaysAndSelectDefault(teams);
   }
 
   @override
@@ -54,108 +99,91 @@ class _NextMatchdayOverviewPageState extends State<NextMatchdayOverviewPage> {
 
   @override
   Widget build(BuildContext context) {
-    final teams = context.watch<FollowedTeamsProvider>().followedTeams;
+    final matchdays = widget.matchdays;
+    final selectedMatchday = matchdays[_selectedMatchdayIndex];
+    final date = selectedMatchday.date;
 
-    return FutureBuilder<List<MatchdayOverview>>(
-      future: _matchdaysFuture,
-      builder: (context, snapshot) {
-        final matchdays = getDataOrDefault<List<MatchdayOverview>>(
-          snapshot,
-          [],
-        );
-
-        if (matchdays.isEmpty) {
-          return const Center(child: NothingToDisplayIndicator());
-        }
-
-        final selectedMatchday = matchdays[_selectedMatchdayIndex];
-        final date = selectedMatchday.date;
-
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  IconButton.filled(
-                    onPressed: _selectedMatchdayIndex > 0
-                        ? () => _pageController.jumpToPage(
-                            _selectedMatchdayIndex - 1,
-                          )
-                        : null,
-                    icon: const Icon(Icons.chevron_left),
-                  ),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => _resetMatchdayToDefault(matchdays),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            context
-                                .getDate()
-                                .getLongDateWithFullMonthWithoutYear(date),
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.bold),
-                          ),
-                          _MatchdayIndexIndicator(
-                            count: matchdays.length,
-                            selectedIndex: _selectedMatchdayIndex,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  IconButton.filled(
-                    onPressed: _selectedMatchdayIndex < matchdays.length - 1
-                        ? () => _pageController.jumpToPage(
-                            _selectedMatchdayIndex + 1,
-                          )
-                        : null,
-                    icon: const Icon(Icons.chevron_right),
-                  ),
-                ],
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              IconButton.filled(
+                onPressed: _selectedMatchdayIndex > 0
+                    ? () =>
+                          _pageController.jumpToPage(_selectedMatchdayIndex - 1)
+                    : null,
+                icon: const Icon(Icons.chevron_left),
               ),
-            ),
-
-            SizedBox(height: 12),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                physics: const _ThresholdPageScrollPhysics(
-                  dragStartDistanceMotionThreshold: 24,
-                ),
-                itemCount: matchdays.length,
-                onPageChanged: (index) {
-                  setState(() => _selectedMatchdayIndex = index);
-                },
-                itemBuilder: (context, index) {
-                  final selectedDay = matchdays[index];
-                  final matches = selectedDay.matches;
-
-                  return ListView(
-                    padding: const EdgeInsets.all(16),
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => _resetMatchdayToDefault(matchdays),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  child: Column(
                     children: [
-                      for (final team in teams)
-                        _TeamMatchCard(
-                          team: team,
-                          matches: matches
-                              .where((match) => match.team.name == team.name)
-                              .toList(),
+                      Text(
+                        context.getDate().getLongDateWithFullMonthWithoutYear(
+                          date,
                         ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      _MatchdayIndexIndicator(
+                        count: matchdays.length,
+                        selectedIndex: _selectedMatchdayIndex,
+                      ),
                     ],
-                  );
-                },
+                  ),
+                ),
               ),
+              IconButton.filled(
+                onPressed: _selectedMatchdayIndex < matchdays.length - 1
+                    ? () =>
+                          _pageController.jumpToPage(_selectedMatchdayIndex + 1)
+                    : null,
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+        ),
+
+        SizedBox(height: 12),
+        Expanded(
+          child: PageView.builder(
+            controller: _pageController,
+            physics: const _ThresholdPageScrollPhysics(
+              dragStartDistanceMotionThreshold: 24,
             ),
-          ],
-        );
-      },
+            itemCount: matchdays.length,
+            onPageChanged: (index) {
+              setState(() => _selectedMatchdayIndex = index);
+            },
+            itemBuilder: (context, index) {
+              final selectedDay = matchdays[index];
+              final matches = selectedDay.matches;
+
+              return ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  for (final team in widget.teams)
+                    _TeamMatchCard(
+                      team: team,
+                      matches: matches
+                          .where((match) => match.team.name == team.name)
+                          .toList(),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -166,32 +194,6 @@ class _NextMatchdayOverviewPageState extends State<NextMatchdayOverviewPage> {
     if (_pageController.hasClients) {
       _pageController.jumpToPage(defaultIndex);
     }
-  }
-
-  Future<List<MatchdayOverview>> _loadMatchdaysAndSelectDefault(
-    List<FollowedClub> teams,
-  ) async {
-    final matchdays = await _nextMatchdayOverviewService.loadMatchdays(teams);
-
-    if (matchdays.isEmpty) {
-      return matchdays;
-    }
-
-    final defaultMatchdayIndex = _defaultMatchdayIndex(matchdays);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _selectedMatchdayIndex == defaultMatchdayIndex) {
-        return;
-      }
-
-      setState(() => _selectedMatchdayIndex = defaultMatchdayIndex);
-
-      if (_pageController.hasClients) {
-        _pageController.jumpToPage(defaultMatchdayIndex);
-      }
-    });
-
-    return matchdays;
   }
 
   int _defaultMatchdayIndex(List<MatchdayOverview> matchdays) {
@@ -223,12 +225,6 @@ class _NextMatchdayOverviewPageState extends State<NextMatchdayOverviewPage> {
     }
 
     return matchdays.length - 1;
-  }
-
-  String buildHash(List<FollowedClub> teams) {
-    return teams
-        .map((team) => '${team.name}|${team.shortName}|${team.matchesUrl}')
-        .join(';;');
   }
 }
 

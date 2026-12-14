@@ -371,6 +371,11 @@
     "description": "Error shown when the match location cannot be loaded"
   },
 
+  "matchdayError": "Could not load matchdays.",
+  "@matchdayError": {
+    "description": "Error shown when matchdays cannot be loaded"
+  },
+
   "followedClubs": "Clubs",
   "@followedClubs": {
     "description": "Settings group title for followed clubs"

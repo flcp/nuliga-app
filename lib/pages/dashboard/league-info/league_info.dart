@@ -1,48 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/shared/action_bar_open_link_button.dart';
 import 'package:nuliga_app/pages/shared/constants.dart';
 import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
-import 'package:nuliga_app/services/league-table/league_table_service.dart';
-import 'package:nuliga_app/services/league-table/model/short_league_team_ranking.dart';
-import 'package:nuliga_app/services/shared/future_async_snapshot.dart';
+import 'package:nuliga_app/services/league-table/league_table_riverpod.dart';
 
-class LeagueInfo extends StatefulWidget {
+class LeagueInfo extends ConsumerWidget {
   const LeagueInfo({super.key, required this.team});
 
   final FollowedClub team;
 
   @override
-  State<LeagueInfo> createState() => _LeagueInfoState();
-}
-
-class _LeagueInfoState extends State<LeagueInfo> {
-  late Future<ShortLeagueTeamRanking> _rankingFuture;
-  final LeagueTableService _leagueTableService = LeagueTableService();
-
-  @override
-  void initState() {
-    super.initState();
-    _rankingFuture = _loadRanking();
-  }
-
-  @override
-  void didUpdateWidget(covariant LeagueInfo oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.team.rankingTableUrl != widget.team.rankingTableUrl ||
-        oldWidget.team.name != widget.team.name) {
-      setState(() => _rankingFuture = _loadRanking());
-    }
-  }
-
-  Future<ShortLeagueTeamRanking> _loadRanking() {
-    return _leagueTableService.getShortRankingForTeam(
-      widget.team.rankingTableUrl,
-      widget.team.name,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ranking = ref.watch(
+      shortLeagueRankingForTeamProvider((
+        leagueUrl: team.rankingTableUrl,
+        teamName: team.name,
+      )),
     );
-  }
-
-  @override
-  Widget build(BuildContext context) {
     final greyedOutColor = Theme.of(
       context,
     ).colorScheme.onPrimaryContainer.withAlpha(150);
@@ -62,7 +38,7 @@ class _LeagueInfoState extends State<LeagueInfo> {
             children: [
               Flexible(
                 child: Text(
-                  widget.team.name,
+                  team.name,
                   style: Theme.of(context).textTheme.displaySmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -70,25 +46,20 @@ class _LeagueInfoState extends State<LeagueInfo> {
                 ),
               ),
               ActionBarFollowedTeamOpenLinkButton(
-                selectedFollowedTeam: widget.team,
-                urlAccessor: (i) => widget.team.rankingTableUrl,
+                selectedFollowedTeam: team,
+                urlAccessor: (i) => team.rankingTableUrl,
                 color: greyedOutColor,
               ),
             ],
           ),
-          FutureBuilder<ShortLeagueTeamRanking>(
-            future: _rankingFuture,
-            builder: (context, snapshot) {
-              final shortRank = getDataOrDefault(
-                snapshot,
-                ShortLeagueTeamRanking.empty,
-              );
-
-              return Text(
+          ranking.when(
+            loading: () => const SizedBox.shrink(),
+            error: (error, stackTrace) =>
+                Text(AppLocalizations.of(context)!.leagueTableError),
+            data: (shortRank) => Text(
                 shortRank.leagueName,
                 style: Theme.of(context).textTheme.titleMedium,
-              );
-            },
+              ),
           ),
         ],
       ),

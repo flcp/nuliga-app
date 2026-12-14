@@ -518,6 +518,12 @@ abstract class AppLocalizations {
   /// **'Could not load recent matches. Try refreshing.'**
   String get lastMatchesError;
 
+  /// Error shown when league standings cannot be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load league standings. Try refreshing.'**
+  String get leagueTableError;
+
   /// Settings group title for followed clubs
   ///
   /// In en, this message translates to:

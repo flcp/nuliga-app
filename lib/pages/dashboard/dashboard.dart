@@ -7,6 +7,7 @@ import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
 import 'package:nuliga_app/pages/dashboard/dashboard_header_navigation.dart';
 import 'package:nuliga_app/pages/team-details/team_details_page.dart';
 import 'package:nuliga_app/services/followed-teams/followed_teams_provider.dart';
+import 'package:nuliga_app/services/league-table/league_table_riverpod.dart';
 import 'package:nuliga_app/services/matches/last-matches/last_matches_riverpod.dart';
 import 'package:nuliga_app/services/shared/http_client.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +30,9 @@ class _TeamOverviewPageState extends ConsumerState<TeamOverviewPage> {
   Future<void> refresh() {
     httpClient.clearCache();
     ref.invalidate(lastMatchesForTeamProvider);
+    ref.invalidate(shortLeagueRankingForTeamProvider);
+    ref.invalidate(leagueTeamRankingsProvider);
+    ref.invalidate(closestLeagueRankingsToTeamProvider);
     setState(() {});
     return Future.value();
   }

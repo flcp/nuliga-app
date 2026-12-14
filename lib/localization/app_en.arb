@@ -356,6 +356,11 @@
     "description": "Error shown when recent matches cannot be loaded"
   },
 
+  "leagueTableError": "Could not load league standings. Try refreshing.",
+  "@leagueTableError": {
+    "description": "Error shown when league standings cannot be loaded"
+  },
+
   "followedClubs": "Clubs",
   "@followedClubs": {
     "description": "Settings group title for followed clubs"

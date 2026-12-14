@@ -1,62 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/shared/constants.dart';
 import 'package:nuliga_app/pages/shared/surface_card.dart';
 import 'package:nuliga_app/pages/team-details/team_details_page.dart';
 import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
-import 'package:nuliga_app/services/league-table/model/short_league_team_ranking.dart';
-import 'package:nuliga_app/services/league-table/league_table_service.dart';
-import 'package:nuliga_app/services/shared/future_async_snapshot.dart';
+import 'package:nuliga_app/services/league-table/league_table_riverpod.dart';
 
-class LeagueOverviewCards extends StatefulWidget {
+class LeagueOverviewCards extends ConsumerWidget {
   const LeagueOverviewCards({super.key, required this.team});
 
   final FollowedClub team;
 
   @override
-  State<LeagueOverviewCards> createState() => _LeagueOverviewCardsState();
-}
-
-class _LeagueOverviewCardsState extends State<LeagueOverviewCards> {
-  late Future<ShortLeagueTeamRanking> rankingFuture;
-  final LeagueTableService _leagueTableService = LeagueTableService();
-
-  @override
-  void initState() {
-    super.initState();
-    rankingFuture = _loadRanking();
-  }
-
-  @override
-  void didUpdateWidget(covariant LeagueOverviewCards oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.team.rankingTableUrl != widget.team.rankingTableUrl ||
-        oldWidget.team.name != widget.team.name) {
-      setState(() => rankingFuture = _loadRanking());
-    }
-  }
-
-  Future<ShortLeagueTeamRanking> _loadRanking() {
-    return _leagueTableService.getShortRankingForTeam(
-      widget.team.rankingTableUrl,
-      widget.team.name,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final localization = AppLocalizations.of(context)!;
+    final ranking = ref.watch(
+      shortLeagueRankingForTeamProvider((
+        leagueUrl: team.rankingTableUrl,
+        teamName: team.name,
+      )),
+    );
     final greyedOutColor = Theme.of(
       context,
     ).colorScheme.onPrimaryContainer.withAlpha(150);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Constants.pagePadding),
-      child: FutureBuilder<ShortLeagueTeamRanking>(
-        future: rankingFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return SizedBox(
+      child: ranking.when(
+        loading: () => SizedBox(
               height: 125,
               child: Row(
                 children: [
@@ -65,14 +37,9 @@ class _LeagueOverviewCardsState extends State<LeagueOverviewCards> {
                   Expanded(child: SquareSurfaceCard(child: const Center())),
                 ],
               ),
-            );
-          }
-
-          final shortRank = getDataOrDefault(
-            snapshot,
-            ShortLeagueTeamRanking.empty,
-          );
-
+            ),
+        error: (error, stackTrace) => Text(localization.leagueTableError),
+        data: (shortRank) {
           return SizedBox(
             height: 125,
             child: Row(
@@ -123,7 +90,7 @@ class _LeagueOverviewCardsState extends State<LeagueOverviewCards> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => TeamDetailsPage(team: widget.team, startIndex: 1),
+        builder: (context) => TeamDetailsPage(team: team, startIndex: 1),
       ),
     );
   }
@@ -132,7 +99,7 @@ class _LeagueOverviewCardsState extends State<LeagueOverviewCards> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => TeamDetailsPage(team: widget.team, startIndex: 2),
+        builder: (context) => TeamDetailsPage(team: team, startIndex: 2),
       ),
     );
   }

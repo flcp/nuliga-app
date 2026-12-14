@@ -524,6 +524,12 @@ abstract class AppLocalizations {
   /// **'Could not load league standings. Try refreshing.'**
   String get leagueTableError;
 
+  /// Error shown when match result details cannot be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load match result.'**
+  String get matchResultError;
+
   /// Settings group title for followed clubs
   ///
   /// In en, this message translates to:

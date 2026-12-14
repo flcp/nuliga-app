@@ -361,6 +361,11 @@
     "description": "Error shown when league standings cannot be loaded"
   },
 
+  "matchResultError": "Could not load match result.",
+  "@matchResultError": {
+    "description": "Error shown when match result details cannot be loaded"
+  },
+
   "followedClubs": "Clubs",
   "@followedClubs": {
     "description": "Settings group title for followed clubs"

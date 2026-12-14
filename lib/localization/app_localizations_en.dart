@@ -243,6 +243,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load league standings. Try refreshing.';
 
   @override
+  String get matchResultError => 'Could not load match result.';
+
+  @override
   String get followedClubs => 'Clubs';
 
   @override

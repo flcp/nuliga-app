@@ -72,6 +72,7 @@
   "upcomingMatchesError": "Die kommenden Spiele konnten nicht geladen werden. Bitte aktualisieren.",
   "lastMatchesError": "Die letzten Spiele konnten nicht geladen werden. Bitte aktualisieren.",
   "leagueTableError": "Die Tabelle konnte nicht geladen werden. Bitte aktualisieren.",
+  "matchResultError": "Das Spielergebnis konnte nicht geladen werden.",
   "followedClubs": "Vereine",
   "language": "Sprache",
   "languageGerman": "Deutsch",

@@ -242,6 +242,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Tabelle konnte nicht geladen werden. Bitte aktualisieren.';
 
   @override
+  String get matchResultError =>
+      'Das Spielergebnis konnte nicht geladen werden.';
+
+  @override
   String get followedClubs => 'Vereine';
 
   @override

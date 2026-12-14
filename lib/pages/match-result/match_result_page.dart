@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/services/match-result/model/game_type.dart';
 import 'package:nuliga_app/services/matches/last-matches/model/match_result.dart';
@@ -10,8 +11,7 @@ import 'package:nuliga_app/pages/shared/constants.dart';
 import 'package:nuliga_app/pages/shared/loading_indicator.dart';
 import 'package:nuliga_app/pages/shared/score_pill.dart';
 import 'package:nuliga_app/pages/shared/surface_card.dart';
-import 'package:nuliga_app/services/match-result/match_result_service.dart';
-import 'package:nuliga_app/services/shared/future_async_snapshot.dart';
+import 'package:nuliga_app/services/match-result/match_result_riverpod.dart';
 
 class MatchResultPage extends StatelessWidget {
   final MatchResult matchResult;
@@ -43,10 +43,8 @@ class MatchResultPage extends StatelessWidget {
   }
 }
 
-class MatchResultPageContent extends StatelessWidget {
-  final matchResultService = MatchResultService();
-
-  MatchResultPageContent({
+class MatchResultPageContent extends ConsumerWidget {
+  const MatchResultPageContent({
     super.key,
     required this.matchResult,
     required this.teamName,
@@ -56,7 +54,7 @@ class MatchResultPageContent extends StatelessWidget {
   final String teamName;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isHomeTeam = matchResult.homeTeamName == teamName;
     final localization = AppLocalizations.of(context)!;
     final infoColor = Theme.of(context).colorScheme.onSurface.withAlpha(160);
@@ -64,101 +62,92 @@ class MatchResultPageContent extends StatelessWidget {
       context,
     ).textTheme.bodyMedium?.copyWith(color: infoColor);
 
-    return FutureBuilder(
-      future: matchResultService.getMatchResultDetails(
-        matchResult.resultDetailUrl,
-      ),
-      builder: (context, asyncSnapshot) {
-        if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-          return LoadingIndicator();
-        }
+    final details = ref.watch(
+      matchResultDetailsProvider(matchResult.resultDetailUrl),
+    );
+    return details.when(
+      loading: () => const LoadingIndicator(),
+      error: (error, stackTrace) => Text(localization.matchResultError),
+      data: (matchResultDetail) => ListView(
+        children: [
+          MatchResultHeroElement(
+            matchResult: matchResult,
+            teamName: teamName,
+            gameResults: matchResultDetail.gameResults,
+          ),
+          SizedBox(height: 32),
 
-        final matchResultDetail = getDataOrDefault(asyncSnapshot, null);
-        if (matchResultDetail == null) {
-          return Text(localization.nothingToDisplay);
-        }
-
-        return ListView(
-          children: [
-            MatchResultHeroElement(
-              matchResult: matchResult,
-              teamName: teamName,
-              gameResults: matchResultDetail.gameResults,
-            ),
-            SizedBox(height: 32),
-
-            ...matchResultDetail.gameResults.map((gameResult) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: SurfaceCard(
-                  padding: const EdgeInsets.all(Constants.bigCardPadding),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          WinLossIndicator(
-                            size: 8,
-                            status: isHomeTeam
-                                ? gameResult.getMatchStatusForHomeTeam()
-                                : gameResult.getMatchStatusForOpponentTeam(),
+          ...matchResultDetail.gameResults.map((gameResult) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: SurfaceCard(
+                padding: const EdgeInsets.all(Constants.bigCardPadding),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        WinLossIndicator(
+                          size: 8,
+                          status: isHomeTeam
+                              ? gameResult.getMatchStatusForHomeTeam()
+                              : gameResult.getMatchStatusForOpponentTeam(),
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          isHomeTeam
+                              ? gameResult
+                                    .getMatchStatusForHomeTeam()
+                                    .localized(localization)
+                              : gameResult
+                                    .getMatchStatusForOpponentTeam()
+                                    .localized(localization),
+                          style: subtitleStyle,
+                        ),
+                        SizedBox(width: 8),
+                        Text("·"),
+                        SizedBox(width: 8),
+                        GameTypeIcon(gameResult.gameType),
+                        Text(
+                          gameResult.gameType.localize(localization),
+                          style: subtitleStyle,
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GameResultPlayerText(
+                            players: gameResult.homePlayers,
+                            isWinner: gameResult.homeTeamWon,
+                            isLeftSide: true,
                           ),
-                          SizedBox(width: 8),
-                          Text(
-                            isHomeTeam
-                                ? gameResult
-                                      .getMatchStatusForHomeTeam()
-                                      .localized(localization)
-                                : gameResult
-                                      .getMatchStatusForOpponentTeam()
-                                      .localized(localization),
-                            style: subtitleStyle,
+                        ),
+                        Column(
+                          children: gameResult.sets
+                              .map(
+                                (set) => Text(
+                                  "${set.homeScore}:${set.opponentScore}",
+                                ),
+                              )
+                              .toList(),
+                        ),
+                        Expanded(
+                          child: GameResultPlayerText(
+                            players: gameResult.opponentPlayers,
+                            isWinner: !gameResult.homeTeamWon,
+                            isLeftSide: false,
                           ),
-                          SizedBox(width: 8),
-                          Text("·"),
-                          SizedBox(width: 8),
-                          GameTypeIcon(gameResult.gameType),
-                          Text(
-                            gameResult.gameType.localize(localization),
-                            style: subtitleStyle,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: GameResultPlayerText(
-                              players: gameResult.homePlayers,
-                              isWinner: gameResult.homeTeamWon,
-                              isLeftSide: true,
-                            ),
-                          ),
-                          Column(
-                            children: gameResult.sets
-                                .map(
-                                  (set) => Text(
-                                    "${set.homeScore}:${set.opponentScore}",
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                          Expanded(
-                            child: GameResultPlayerText(
-                              players: gameResult.opponentPlayers,
-                              isWinner: !gameResult.homeTeamWon,
-                              isLeftSide: false,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              );
-            }),
-          ],
-        );
-      },
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 }

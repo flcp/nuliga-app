@@ -506,6 +506,12 @@ abstract class AppLocalizations {
   /// **'No upcoming matches'**
   String get noUpcomingMatches;
 
+  /// Error shown when upcoming matches cannot be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load upcoming matches. Try refreshing.'**
+  String get upcomingMatchesError;
+
   /// Settings group title for followed clubs
   ///
   /// In en, this message translates to:

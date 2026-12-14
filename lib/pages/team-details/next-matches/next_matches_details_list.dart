@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/shared/constants.dart';
-import 'package:nuliga_app/services/matches/next-matches/model/future_match.dart';
 import 'package:nuliga_app/pages/team-details/next-matches/next_matches_details_list_item.dart';
 import 'package:nuliga_app/pages/shared/loading_indicator.dart';
 import 'package:nuliga_app/pages/shared/nothing_to_display_indicator.dart';
-import 'package:nuliga_app/services/matches/next-matches/next_matches_service.dart';
-import 'package:nuliga_app/services/shared/future_async_snapshot.dart';
-import 'package:nuliga_app/services/shared/http_client.dart';
+import 'package:nuliga_app/services/matches/next-matches/next_matches_riverpod.dart';
 
-class NextMatchesDetailsList extends StatefulWidget {
+class NextMatchesDetailsList extends ConsumerWidget {
   final String matchOverviewUrl;
   final String teamName;
 
@@ -19,64 +18,42 @@ class NextMatchesDetailsList extends StatefulWidget {
   });
 
   @override
-  State<NextMatchesDetailsList> createState() => _NextMatchesDetailsListState();
-}
-
-class _NextMatchesDetailsListState extends State<NextMatchesDetailsList> {
-  final httpClient = HttpClient();
-  final nextMatchesService = NextMatchesService();
-  late Future<List<FutureMatch>> _nextMatchesFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _nextMatchesFuture = nextMatchesService.getNextMatchesForTeam(
-      widget.matchOverviewUrl,
-      widget.teamName,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final matchesWatcher = ref.watch(
+      nextMatchesForTeamProvider((
+        matchesUrl: matchOverviewUrl,
+        teamName: teamName,
+      )),
     );
-  }
 
-  Future<void> refresh() {
-    httpClient.clearCache();
-    setState(() {
-      _nextMatchesFuture = nextMatchesService.getNextMatchesForTeam(
-        widget.matchOverviewUrl,
-        widget.teamName,
-      );
-    });
-    return Future.value();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<List<FutureMatch>>(
-      future: _nextMatchesFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return LoadingIndicator();
-        }
-
-        final nextMatches = getDataOrEmptyList(snapshot);
-
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: Constants.bigCardPadding),
-          child: RefreshIndicator(
-            onRefresh: () => refresh(),
-            child: ListView(
-              children: [
-                if (nextMatches.isEmpty) NothingToDisplayIndicator(),
-                ...nextMatches.map(
-                  (match) => NextMatchesDetailsListItem(
-                    match: match,
-                    team: widget.teamName,
-                    matchOverviewUrl: widget.matchOverviewUrl,
-                  ),
-                ),
-              ],
-            ),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: Constants.bigCardPadding),
+      child: RefreshIndicator(
+        // TODO: PRIO1 implement onrefresh
+        onRefresh: () async {},
+        child: matchesWatcher.when(
+          loading: () => const LoadingIndicator(),
+          error: (error, stackTrace) => ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              Text(AppLocalizations.of(context)!.upcomingMatchesError),
+            ],
           ),
-        );
-      },
+          data: (nextMatches) => ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              if (nextMatches.isEmpty) NothingToDisplayIndicator(),
+              ...nextMatches.map(
+                (match) => NextMatchesDetailsListItem(
+                  match: match,
+                  team: teamName,
+                  matchOverviewUrl: matchOverviewUrl,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

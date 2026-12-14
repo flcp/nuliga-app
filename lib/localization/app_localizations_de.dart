@@ -230,6 +230,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noUpcomingMatches => 'Keine nächsten Spiele';
 
   @override
+  String get upcomingMatchesError =>
+      'Die kommenden Spiele konnten nicht geladen werden. Bitte aktualisieren.';
+
+  @override
   String get followedClubs => 'Vereine';
 
   @override

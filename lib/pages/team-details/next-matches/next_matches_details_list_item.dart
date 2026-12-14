@@ -26,8 +26,6 @@ class NextMatchesDetailsListItem extends StatefulWidget {
 
 class _NextMatchesDetailsListItemState
     extends State<NextMatchesDetailsListItem> {
-  static const double spacingSubtitleBlocks = 16.0;
-
   @override
   Widget build(BuildContext context) {
     final date = context.getDate();

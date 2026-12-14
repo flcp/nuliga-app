@@ -6,15 +6,13 @@ import 'package:nuliga_app/pages/next-match/next_match_date_info.dart';
 import 'package:nuliga_app/pages/next-match/next_match_info.dart';
 import 'package:nuliga_app/pages/next-match/next_match_matchup.dart';
 import 'package:nuliga_app/pages/shared/constants.dart';
-import 'package:nuliga_app/services/matches/next-matches/next_matches_service.dart';
 
 class NextMatchPage extends StatelessWidget {
   final FutureMatch match;
 
-  final nextMatchesService = NextMatchesService();
   final String teamName;
 
-  NextMatchPage({super.key, required this.match, required this.teamName});
+  const NextMatchPage({super.key, required this.match, required this.teamName});
 
   @override
   Widget build(BuildContext context) {

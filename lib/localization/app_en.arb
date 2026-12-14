@@ -346,6 +346,11 @@
     "description": "Content of card when no upcoming matches exist"
   },
 
+  "upcomingMatchesError": "Could not load upcoming matches. Try refreshing.",
+  "@upcomingMatchesError": {
+    "description": "Error shown when upcoming matches cannot be loaded"
+  },
+
   "followedClubs": "Clubs",
   "@followedClubs": {
     "description": "Settings group title for followed clubs"

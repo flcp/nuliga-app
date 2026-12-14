@@ -231,6 +231,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noUpcomingMatches => 'No upcoming matches';
 
   @override
+  String get upcomingMatchesError =>
+      'Could not load upcoming matches. Try refreshing.';
+
+  @override
   String get followedClubs => 'Clubs';
 
   @override

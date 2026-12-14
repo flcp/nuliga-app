@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/shared/constants.dart';
 import 'package:nuliga_app/services/matches/last-matches/model/match_result.dart';
@@ -6,12 +7,11 @@ import 'package:nuliga_app/pages/shared/loading_indicator.dart';
 import 'package:nuliga_app/pages/match-result/match_result_page.dart';
 import 'package:nuliga_app/pages/shared/nothing_to_display_indicator.dart';
 import 'package:nuliga_app/pages/shared/score_pill.dart';
-import 'package:nuliga_app/services/matches/last-matches/last_matches_service.dart';
+import 'package:nuliga_app/services/matches/last-matches/last_matches_riverpod.dart';
 import 'package:nuliga_app/services/shared/date.dart';
-import 'package:nuliga_app/services/shared/future_async_snapshot.dart';
 import 'package:nuliga_app/services/shared/http_client.dart';
 
-class LastMatchesDetailsList extends StatefulWidget {
+class LastMatchesDetailsList extends ConsumerStatefulWidget {
   final String matchOverviewUrl;
   final String teamName;
 
@@ -22,35 +22,37 @@ class LastMatchesDetailsList extends StatefulWidget {
   });
 
   @override
-  State<LastMatchesDetailsList> createState() => _LastMatchesDetailsListState();
+  ConsumerState<LastMatchesDetailsList> createState() => _LastMatchesDetailsListState();
 }
 
-class _LastMatchesDetailsListState extends State<LastMatchesDetailsList> {
+class _LastMatchesDetailsListState extends ConsumerState<LastMatchesDetailsList> {
   final httpClient = HttpClient();
-  late Future<List<MatchResult>> _lastMatchesFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _lastMatchesFuture = LastMatchesService.getLastMatchesForTeam(
-      widget.matchOverviewUrl,
-      widget.teamName,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
     final localization = AppLocalizations.of(context)!;
+    final matches = ref.watch(
+      lastMatchesForTeamProvider((
+        matchesUrl: widget.matchOverviewUrl,
+        teamName: widget.teamName,
+      )),
+    );
 
-    return FutureBuilder(
-      future: _lastMatchesFuture,
-      builder: (context, snapshot) {
+    return matches.when(
+      loading: () => const LoadingIndicator(),
+      error: (error, stackTrace) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Constants.bigCardPadding),
+        child: RefreshIndicator(
+          onRefresh: refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [Text(localization.lastMatchesError)],
+          ),
+        ),
+      ),
+      data: (results) {
         final date = context.getDate();
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return LoadingIndicator();
-        }
-
-        final matchResults = getDataOrEmptyList(snapshot).reversed;
+        final matchResults = results.reversed;
 
         return Padding(
           padding: const EdgeInsets.symmetric(
@@ -59,6 +61,7 @@ class _LastMatchesDetailsListState extends State<LastMatchesDetailsList> {
           child: RefreshIndicator(
             onRefresh: refresh,
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 if (matchResults.isEmpty) NothingToDisplayIndicator(),
                 ...matchResults.map((result) {
@@ -181,12 +184,10 @@ class _LastMatchesDetailsListState extends State<LastMatchesDetailsList> {
 
   Future<void> refresh() {
     httpClient.clearCache();
-    setState(() {
-      _lastMatchesFuture = LastMatchesService.getLastMatchesForTeam(
-        widget.matchOverviewUrl,
-        widget.teamName,
-      );
-    });
+    ref.invalidate(lastMatchesForTeamProvider((
+      matchesUrl: widget.matchOverviewUrl,
+      teamName: widget.teamName,
+    )));
     return Future.value();
   }
 }

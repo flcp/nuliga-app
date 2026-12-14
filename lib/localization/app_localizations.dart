@@ -512,6 +512,12 @@ abstract class AppLocalizations {
   /// **'Could not load upcoming matches. Try refreshing.'**
   String get upcomingMatchesError;
 
+  /// Error shown when recent matches cannot be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load recent matches. Try refreshing.'**
+  String get lastMatchesError;
+
   /// Settings group title for followed clubs
   ///
   /// In en, this message translates to:

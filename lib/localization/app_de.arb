@@ -70,6 +70,7 @@
   "nothingToDisplay": "Nichts zum Anzeigen. Lade die Seite neu oder versuche eine andere URL.",
   "noUpcomingMatches": "Keine nächsten Spiele",
   "upcomingMatchesError": "Die kommenden Spiele konnten nicht geladen werden. Bitte aktualisieren.",
+  "lastMatchesError": "Die letzten Spiele konnten nicht geladen werden. Bitte aktualisieren.",
   "followedClubs": "Vereine",
   "language": "Sprache",
   "languageGerman": "Deutsch",

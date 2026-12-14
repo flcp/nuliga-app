@@ -1,44 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
 import 'package:nuliga_app/pages/dashboard/last-matches/last_matches_card.dart';
-import 'package:nuliga_app/services/matches/last-matches/model/match_result.dart';
-import 'package:nuliga_app/services/matches/last-matches/last_matches_service.dart';
-import 'package:nuliga_app/services/shared/future_async_snapshot.dart';
+import 'package:nuliga_app/services/matches/last-matches/last_matches_riverpod.dart';
 
-class LastMatches extends StatefulWidget {
+class LastMatches extends ConsumerWidget {
   final FollowedClub team;
 
   const LastMatches({super.key, required this.team});
 
   @override
-  State<LastMatches> createState() => _LastMatchesState();
-}
-
-class _LastMatchesState extends State<LastMatches> {
-  late Future<List<MatchResult>> _lastMatchesFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _lastMatchesFuture = LastMatchesService.getLastMatchesForTeam(
-      widget.team.matchesUrl,
-      widget.team.name,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final localization = AppLocalizations.of(context)!;
+    final matches = ref.watch(
+      lastMatchesForTeamProvider((
+        matchesUrl: team.matchesUrl,
+        teamName: team.name,
+      )),
+    );
 
-    return FutureBuilder(
-      future: _lastMatchesFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Text(localization.loading);
-        }
-
-        final matchResults = getDataOrEmptyList(snapshot).reversed.toList();
+    return matches.when(
+      loading: () => Text(localization.loading),
+      error: (error, stackTrace) => Text(localization.lastMatchesError),
+      data: (results) {
+        final matchResults = results.reversed.toList();
         final lastMatchResults = matchResults.take(2).toList();
 
         return Column(
@@ -49,7 +35,7 @@ class _LastMatchesState extends State<LastMatches> {
             final result = mapEntry.value;
             return LastMatchesCard(
               matchResult: result,
-              teamName: widget.team.name,
+              teamName: team.name,
               numberOfMatch: numberOfMatch,
             );
           }).toList(),

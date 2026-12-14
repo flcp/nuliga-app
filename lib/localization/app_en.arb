@@ -351,6 +351,11 @@
     "description": "Error shown when upcoming matches cannot be loaded"
   },
 
+  "lastMatchesError": "Could not load recent matches. Try refreshing.",
+  "@lastMatchesError": {
+    "description": "Error shown when recent matches cannot be loaded"
+  },
+
   "followedClubs": "Clubs",
   "@followedClubs": {
     "description": "Settings group title for followed clubs"

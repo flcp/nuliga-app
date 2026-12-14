@@ -235,6 +235,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load upcoming matches. Try refreshing.';
 
   @override
+  String get lastMatchesError =>
+      'Could not load recent matches. Try refreshing.';
+
+  @override
   String get followedClubs => 'Clubs';
 
   @override

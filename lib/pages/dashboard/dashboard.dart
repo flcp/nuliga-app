@@ -1,22 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ConsumerState, ConsumerStatefulWidget;
 import 'package:nuliga_app/pages/dashboard/dashboard_team_section.dart';
 import 'package:nuliga_app/pages/shared/nothing_to_display_indicator.dart';
 import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
 import 'package:nuliga_app/pages/dashboard/dashboard_header_navigation.dart';
 import 'package:nuliga_app/pages/team-details/team_details_page.dart';
 import 'package:nuliga_app/services/followed-teams/followed_teams_provider.dart';
+import 'package:nuliga_app/services/matches/last-matches/last_matches_riverpod.dart';
 import 'package:nuliga_app/services/shared/http_client.dart';
 import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-class TeamOverviewPage extends StatefulWidget {
+class TeamOverviewPage extends ConsumerStatefulWidget {
   const TeamOverviewPage({super.key});
 
   @override
-  State<TeamOverviewPage> createState() => _TeamOverviewPageState();
+  ConsumerState<TeamOverviewPage> createState() => _TeamOverviewPageState();
 }
 
-class _TeamOverviewPageState extends State<TeamOverviewPage> {
+class _TeamOverviewPageState extends ConsumerState<TeamOverviewPage> {
   HttpClient httpClient = HttpClient();
 
   final ItemScrollController _itemScrollController = ItemScrollController();
@@ -25,6 +28,7 @@ class _TeamOverviewPageState extends State<TeamOverviewPage> {
 
   Future<void> refresh() {
     httpClient.clearCache();
+    ref.invalidate(lastMatchesForTeamProvider);
     setState(() {});
     return Future.value();
   }

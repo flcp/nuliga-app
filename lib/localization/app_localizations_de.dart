@@ -234,6 +234,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die kommenden Spiele konnten nicht geladen werden. Bitte aktualisieren.';
 
   @override
+  String get lastMatchesError =>
+      'Die letzten Spiele konnten nicht geladen werden. Bitte aktualisieren.';
+
+  @override
   String get followedClubs => 'Vereine';
 
   @override

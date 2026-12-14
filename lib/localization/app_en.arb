@@ -366,6 +366,11 @@
     "description": "Error shown when match result details cannot be loaded"
   },
 
+  "locationError": "Could not load location.",
+  "@locationError": {
+    "description": "Error shown when the match location cannot be loaded"
+  },
+
   "followedClubs": "Clubs",
   "@followedClubs": {
     "description": "Settings group title for followed clubs"

@@ -530,6 +530,12 @@ abstract class AppLocalizations {
   /// **'Could not load match result.'**
   String get matchResultError;
 
+  /// Error shown when the match location cannot be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load location.'**
+  String get locationError;
+
   /// Settings group title for followed clubs
   ///
   /// In en, this message translates to:

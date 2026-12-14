@@ -246,6 +246,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchResultError => 'Could not load match result.';
 
   @override
+  String get locationError => 'Could not load location.';
+
+  @override
   String get followedClubs => 'Clubs';
 
   @override

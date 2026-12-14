@@ -1,45 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/services/matches/next-matches/model/future_match.dart';
 import 'package:nuliga_app/pages/shared/constants.dart';
 import 'package:nuliga_app/services/location/location_service.dart';
-import 'package:nuliga_app/services/shared/future_async_snapshot.dart';
+import 'package:nuliga_app/services/location/location_riverpod.dart';
 import 'package:nuliga_app/services/shared/http_urls.dart';
 
-class NextMatchInfo extends StatefulWidget {
+class NextMatchInfo extends ConsumerWidget {
   const NextMatchInfo({super.key, required this.match, required this.teamName});
   final FutureMatch match;
   final String teamName;
 
   @override
-  State<NextMatchInfo> createState() => _NextMatchInfoState();
-}
-
-class _NextMatchInfoState extends State<NextMatchInfo> {
-  final locationService = LocationService();
-  late Future<String> _locationFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _locationFuture = locationService.getLocation(widget.match);
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final localization = AppLocalizations.of(context)!;
+    final location = ref.watch(locationForMatchProvider(locationQueryForMatch(match)));
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(Constants.bigCardPadding),
-        child: FutureBuilder(
-          future: _locationFuture,
-          builder: (context, asyncSnapshot) {
-            if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-              return Center();
-            }
-
-            final data = getDataOrDefault(asyncSnapshot, "");
+        child: location.when(
+          loading: () => const Center(),
+          error: (error, stackTrace) => Text(localization.locationError),
+          data: (data) {
             final locationMultiline = LocationService.convertToMultilineAddress(
               data,
             );
@@ -53,13 +37,13 @@ class _NextMatchInfoState extends State<NextMatchInfo> {
                     const SizedBox(width: 18),
                     Expanded(
                       child: LocationText(
-                        isHomeTeam: widget.match.isHomeTeam(widget.teamName),
+                        isHomeTeam: match.isHomeTeam(teamName),
                         locationMultiline: locationMultiline,
                       ),
                     ),
                   ],
                 ),
-                if (widget.match.locationUrl.isNotEmpty)
+                if (match.locationUrl.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Row(
@@ -67,7 +51,7 @@ class _NextMatchInfoState extends State<NextMatchInfo> {
                       children: [
                         TextButton.icon(
                           onPressed: () async {
-                            await HttpUrls.openUrl(widget.match.locationUrl);
+                            await HttpUrls.openUrl(match.locationUrl);
                           },
                           icon: Icon(Icons.open_in_new),
                           label: Text(localization.nuliga_button),
@@ -75,7 +59,7 @@ class _NextMatchInfoState extends State<NextMatchInfo> {
                         SizedBox(width: 16),
                         FilledButton.icon(
                           onPressed: () async {
-                            if (widget.match.locationUrl.isEmpty) return;
+                            if (match.locationUrl.isEmpty) return;
                             final mapsLink =
                                 LocationService.convertToGoogleMapsLink(
                                   locationMultiline.join(", "),

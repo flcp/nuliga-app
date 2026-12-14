@@ -246,6 +246,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Spielergebnis konnte nicht geladen werden.';
 
   @override
+  String get locationError => 'Der Spielort konnte nicht geladen werden.';
+
+  @override
   String get followedClubs => 'Vereine';
 
   @override

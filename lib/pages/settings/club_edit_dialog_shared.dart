@@ -6,6 +6,8 @@ Widget buildDialogTextField(
   TextEditingController controller, {
   ValidationResult isValid = ValidationResult.unknown,
   String? validationText,
+  bool hasError = false,
+  String? errorText,
 }) {
   final validColor = Colors.green;
   final invalidColor = Colors.red;
@@ -13,7 +15,7 @@ Widget buildDialogTextField(
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(8),
     borderSide: switch (isValid) {
-      ValidationResult.unknown => const BorderSide(width: 2),
+      ValidationResult.unknown => const BorderSide(width: 1),
       ValidationResult.valid => BorderSide(color: validColor, width: 2),
       ValidationResult.invalid => BorderSide(color: invalidColor, width: 2),
     },
@@ -31,7 +33,8 @@ Widget buildDialogTextField(
           focusedBorder: border,
         ),
       ),
-      if (isValid == ValidationResult.invalid &&
+      if (!hasError &&
+          isValid == ValidationResult.invalid &&
           validationText != null &&
           validationText.isNotEmpty) ...[
         const SizedBox(height: 4),
@@ -39,6 +42,10 @@ Widget buildDialogTextField(
           validationText,
           style: TextStyle(fontSize: 12, color: invalidColor),
         ),
+      ],
+      if (hasError && errorText != null && errorText.isNotEmpty) ...[
+        const SizedBox(height: 4),
+        Text(errorText, style: TextStyle(fontSize: 12, color: invalidColor)),
       ],
     ],
   );

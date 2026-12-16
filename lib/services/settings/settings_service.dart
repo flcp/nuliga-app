@@ -9,7 +9,7 @@ class SettingsService {
 
   Future<ValidationResult> validateRankingTableUrl(String url) async {
     if (url.isEmpty) {
-      return ValidationResult.invalid;
+      return ValidationResult.unknown;
     }
 
     final rankings = await leagueTableRepository.getLeagueTeamRankings(url);

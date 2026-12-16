@@ -376,6 +376,19 @@
     "description": "Error shown when matchdays cannot be loaded"
   },
 
+  "settingsValidationError": "Could not validate this URL.",
+  "@settingsValidationError": {
+    "description": "Error shown when a settings URL cannot be validated"
+  },
+  "settingsTeamsError": "Could not load teams.",
+  "@settingsTeamsError": {
+    "description": "Error shown when teams cannot be loaded in settings"
+  },
+  "matchupsUrlGenerationError": "Could not generate the match plan URL.",
+  "@matchupsUrlGenerationError": {
+    "description": "Error shown when the match plan URL cannot be generated"
+  },
+
   "followedClubs": "Clubs",
   "@followedClubs": {
     "description": "Settings group title for followed clubs"

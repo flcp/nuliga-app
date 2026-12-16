@@ -6,7 +6,6 @@ import 'package:nuliga_app/pages/settings/club_edit_dialog_step_matchups_url.dar
 import 'package:nuliga_app/pages/settings/club_edit_dialog_step_team_name.dart';
 import 'package:nuliga_app/pages/settings/club_edit_dialog_step_team_short_name.dart';
 import 'package:nuliga_app/pages/settings/club_edit_dialog_step_final_check.dart';
-import 'package:nuliga_app/services/settings/settings_service.dart';
 
 class ClubEditPage extends StatefulWidget {
   final FollowedClub? club;
@@ -25,8 +24,6 @@ class _ClubEditPageState extends State<ClubEditPage> {
   late String _teamName;
   late String _shortName;
   late String _matchesUrl;
-
-  final settingsService = SettingsService();
 
   @override
   void initState() {

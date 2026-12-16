@@ -252,6 +252,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchdayError => 'Could not load matchdays.';
 
   @override
+  String get settingsValidationError => 'Could not validate this URL.';
+
+  @override
+  String get settingsTeamsError => 'Could not load teams.';
+
+  @override
+  String get matchupsUrlGenerationError =>
+      'Could not generate the match plan URL.';
+
+  @override
   String get followedClubs => 'Clubs';
 
   @override

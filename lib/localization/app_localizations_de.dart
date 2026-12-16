@@ -252,6 +252,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get matchdayError => 'Die Spieltage konnten nicht geladen werden.';
 
   @override
+  String get settingsValidationError =>
+      'Die URL konnte nicht überprüft werden.';
+
+  @override
+  String get settingsTeamsError => 'Die Teams konnten nicht geladen werden.';
+
+  @override
+  String get matchupsUrlGenerationError =>
+      'Die Spielplan-URL konnte nicht erstellt werden.';
+
+  @override
   String get followedClubs => 'Vereine';
 
   @override

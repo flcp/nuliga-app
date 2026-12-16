@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/services/shared/model/validation_result.dart';
 import 'package:nuliga_app/pages/settings/club_edit_dialog_shared.dart';
-import 'package:nuliga_app/services/settings/settings_service.dart';
+import 'package:nuliga_app/services/settings/settings_riverpod.dart';
 
-class ClubEditDialogStepShortName extends StatefulWidget {
+class ClubEditDialogStepShortName extends ConsumerStatefulWidget {
   final String initialValue;
   final ValueChanged<String> onShortNameChanged;
 
@@ -15,15 +16,13 @@ class ClubEditDialogStepShortName extends StatefulWidget {
   });
 
   @override
-  State<ClubEditDialogStepShortName> createState() =>
+  ConsumerState<ClubEditDialogStepShortName> createState() =>
       _ClubEditDialogStepShortNameState();
 }
 
 class _ClubEditDialogStepShortNameState
-    extends State<ClubEditDialogStepShortName> {
+    extends ConsumerState<ClubEditDialogStepShortName> {
   late TextEditingController _shortNameController;
-
-  final settingsService = SettingsService();
 
   @override
   void initState() {
@@ -52,18 +51,12 @@ class _ClubEditDialogStepShortNameState
         buildDialogTextField(
           localization.teamShortName,
           _shortNameController,
-          isValid: validateShortName(_shortNameController.text),
+          isValid: ref.watch(
+            shortNameValidationProvider(_shortNameController.text),
+          ),
           validationText: localization.shortNameMaxLength,
         ),
       ],
     );
-  }
-
-  ValidationResult validateShortName(String shortName) {
-    if (shortName.isEmpty) {
-      return ValidationResult.unknown;
-    }
-
-    return settingsService.validateShortName(shortName);
   }
 }

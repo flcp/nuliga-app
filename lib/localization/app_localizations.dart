@@ -542,6 +542,24 @@ abstract class AppLocalizations {
   /// **'Could not load matchdays.'**
   String get matchdayError;
 
+  /// Error shown when a settings URL cannot be validated
+  ///
+  /// In en, this message translates to:
+  /// **'Could not validate this URL.'**
+  String get settingsValidationError;
+
+  /// Error shown when teams cannot be loaded in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load teams.'**
+  String get settingsTeamsError;
+
+  /// Error shown when the match plan URL cannot be generated
+  ///
+  /// In en, this message translates to:
+  /// **'Could not generate the match plan URL.'**
+  String get matchupsUrlGenerationError;
+
   /// Settings group title for followed clubs
   ///
   /// In en, this message translates to:

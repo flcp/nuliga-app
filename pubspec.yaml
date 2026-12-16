@@ -36,7 +36,6 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   http: ^1.6.0
-  provider: ^6.1.5+1
   url_launcher: ^6.3.2
   async: ^2.13.0
   scrollable_positioned_list: ^0.3.8

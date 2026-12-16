@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:nuliga_app/services/localization/localization_provider.dart';
-import 'package:provider/provider.dart';
 
 class Date {
   final String locale;
@@ -42,6 +40,5 @@ class Date {
 }
 
 extension DateExtension on BuildContext {
-  Date getDate() =>
-      Date(locale: watch<LocalizationProvider>().locale.toString());
+  Date getDate() => Date(locale: Localizations.localeOf(this).toString());
 }

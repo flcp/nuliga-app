@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nuliga_app/bottom_navigation.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/shared/constants.dart';
 import 'package:nuliga_app/services/followed-teams/followed_teams_provider.dart';
 import 'package:nuliga_app/services/localization/localization_provider.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
@@ -13,30 +12,25 @@ void main() async {
 
   final preferences = await SharedPreferences.getInstance();
 
-  final localizationProvider = LocalizationProvider();
-
   runApp(
     ProviderScope(
       overrides: [followedTeamsPreferencesProvider.overrideWithValue(preferences)],
-      child: ChangeNotifierProvider<LocalizationProvider>.value(
-        value: localizationProvider,
-        child: NeoligaApp(),
-      ),
+      child: const NeoligaApp(),
     ),
   );
 }
 
-class NeoligaApp extends StatelessWidget {
+class NeoligaApp extends ConsumerWidget {
   const NeoligaApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     var backgroundColor = Constants.boneBackground;
 
     return MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: context.watch<LocalizationProvider>().locale,
+      locale: ref.watch(localeProvider),
       home: const BottomNavigation(),
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(

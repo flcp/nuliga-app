@@ -6,12 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/match-result/match_result_page.dart';
 import 'package:nuliga_app/pages/shared/loading_indicator.dart';
-import 'package:nuliga_app/services/localization/localization_provider.dart';
 import 'package:nuliga_app/services/match-result/match_result_riverpod.dart';
 import 'package:nuliga_app/services/match-result/match_result_service.dart';
 import 'package:nuliga_app/services/match-result/model/match_result_detail.dart';
 import 'package:nuliga_app/services/matches/last-matches/model/match_result.dart';
-import 'package:provider/provider.dart' show ChangeNotifierProvider;
 
 class FakeMatchResultService extends MatchResultService {
   final calls = <String>[];
@@ -26,9 +24,7 @@ class FakeMatchResultService extends MatchResultService {
   }
 }
 
-Widget page(String url) => ChangeNotifierProvider(
-  create: (_) => LocalizationProvider(),
-  child: MaterialApp(
+Widget page(String url) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: MatchResultPage(
@@ -43,7 +39,6 @@ Widget page(String url) => ChangeNotifierProvider(
         resultDetailUrl: url,
       ),
     ),
-  ),
 );
 
 void main() {

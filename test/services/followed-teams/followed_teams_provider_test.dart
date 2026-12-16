@@ -7,8 +7,6 @@ import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/settings/settings_page.dart';
 import 'package:nuliga_app/services/followed-teams/followed_teams_provider.dart';
 import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
-import 'package:nuliga_app/services/localization/localization_provider.dart';
-import 'package:provider/provider.dart' as legacy;
 import 'package:shared_preferences/shared_preferences.dart';
 
 FollowedClub team(String name) => FollowedClub(
@@ -105,13 +103,10 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: legacy.ChangeNotifierProvider(
-          create: (_) => LocalizationProvider(),
-          child: const MaterialApp(
+        child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: SettingsPage(),
-          ),
         ),
       ),
     );

@@ -7,14 +7,12 @@ import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/next-matchday/next_matchday_overview_page.dart';
 import 'package:nuliga_app/services/followed-teams/followed_teams_provider.dart';
 import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
-import 'package:nuliga_app/services/localization/localization_provider.dart';
 import 'package:nuliga_app/services/matches/next-matchday/model/matchday_overview.dart';
 import 'package:nuliga_app/services/matches/next-matchday/model/merged_team_match.dart';
 import 'package:nuliga_app/services/matches/next-matchday/next_matchday_overview_riverpod.dart';
 import 'package:nuliga_app/services/matches/next-matchday/next_matchday_overview_service.dart';
 import 'package:nuliga_app/services/matches/next-matches/model/future_match.dart';
 import 'package:nuliga_app/services/shared/date.dart';
-import 'package:provider/provider.dart' as legacy;
 
 class FakeFollowedTeams extends FollowedTeamsNotifier {
   FakeFollowedTeams(this.teams);
@@ -66,13 +64,10 @@ MatchdayOverview day(DateTime date, FollowedClub team, String opponent) =>
       ],
     );
 
-Widget page() => legacy.ChangeNotifierProvider<LocalizationProvider>(
-  create: (_) => LocalizationProvider(),
-  child: const MaterialApp(
+Widget page() => const MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: NextMatchdayOverviewPage()),
-  ),
 );
 
 void main() {
@@ -113,7 +108,7 @@ void main() {
     expect(find.text('Future opponent'), findsOneWidget);
     await tester.tap(
       find.text(
-        Date(locale: 'de').getLongDateWithFullMonthWithoutYear(days[2].date),
+        Date(locale: 'en').getLongDateWithFullMonthWithoutYear(days[2].date),
       ),
     );
     await tester.pumpAndSettle();

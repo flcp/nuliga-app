@@ -7,10 +7,8 @@ import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/dashboard/last-matches/last_matches.dart';
 import 'package:nuliga_app/pages/team-details/last-matches/last_matches_details_list.dart';
 import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
-import 'package:nuliga_app/services/localization/localization_provider.dart';
 import 'package:nuliga_app/services/matches/last-matches/last_matches_riverpod.dart';
 import 'package:nuliga_app/services/matches/last-matches/model/match_result.dart';
-import 'package:provider/provider.dart' show ChangeNotifierProvider;
 
 MatchResult match(String opponent) => MatchResult(
   time: DateTime(2026, 1, 1, 12),
@@ -22,9 +20,7 @@ MatchResult match(String opponent) => MatchResult(
   resultDetailUrl: '',
 );
 
-Widget views(String url) => ChangeNotifierProvider(
-  create: (_) => LocalizationProvider(),
-  child: MaterialApp(
+Widget views(String url) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
@@ -47,7 +43,6 @@ Widget views(String url) => ChangeNotifierProvider(
         ],
       ),
     ),
-  ),
 );
 
 void main() {

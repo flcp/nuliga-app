@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/services/localization/localization_provider.dart';
-import 'package:provider/provider.dart';
 
-class LocalizationDropdownMenu extends StatelessWidget {
+class LocalizationDropdownMenu extends ConsumerWidget {
   const LocalizationDropdownMenu({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final provider = Provider.of<LocalizationProvider>(context);
-    final locale = provider.locale;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
     final localization = AppLocalizations.of(context)!;
 
     String localeDisplayName(Locale l) {
@@ -37,12 +36,7 @@ class LocalizationDropdownMenu extends StatelessWidget {
           if (nextLocale == null) {
             return;
           }
-          final provider = Provider.of<LocalizationProvider>(
-            context,
-            listen: false,
-          );
-
-          provider.setLocale(nextLocale);
+          ref.read(localeProvider.notifier).setLocale(nextLocale);
         },
       ),
     );

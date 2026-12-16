@@ -10,7 +10,6 @@ import 'package:nuliga_app/services/followed-teams/followed_teams_provider.dart'
 import 'package:nuliga_app/services/league-table/league_table_riverpod.dart';
 import 'package:nuliga_app/services/matches/last-matches/last_matches_riverpod.dart';
 import 'package:nuliga_app/services/shared/http_client.dart';
-import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class TeamOverviewPage extends ConsumerStatefulWidget {
@@ -39,8 +38,7 @@ class _TeamOverviewPageState extends ConsumerState<TeamOverviewPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<FollowedTeamsProvider>();
-    final teams = provider.followedTeams;
+    final teams = ref.watch(followedTeamsProvider);
 
     return RefreshIndicator(
       onRefresh: refresh,

@@ -1,80 +1,78 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:developer' as developer;
 
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
 import 'package:nuliga_app/services/followed-teams/model/followed_club.dart';
 
-class FollowedTeamsProvider extends ChangeNotifier {
-  late List<FollowedClub> _followedTeams = [];
-  late SharedPreferences _prefs;
+final followedTeamsPreferencesProvider = Provider<SharedPreferences>(
+  (ref) => throw StateError('Followed teams preferences were not initialized'),
+);
 
+final followedTeamsProvider =
+    NotifierProvider<FollowedTeamsNotifier, List<FollowedClub>>(
+      FollowedTeamsNotifier.new,
+    );
+
+class FollowedTeamsNotifier extends Notifier<List<FollowedClub>> {
   static const String _storageKey = 'followed_clubs';
 
-  List<FollowedClub> get followedTeams => _followedTeams;
-
-  Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
-    await _loadFromStorage();
-  }
-
-  Future<void> _loadFromStorage() async {
-    final jsonString = _prefs.getString(_storageKey);
+  @override
+  List<FollowedClub> build() {
+    final jsonString = ref.watch(followedTeamsPreferencesProvider).getString(
+      _storageKey,
+    );
     if (jsonString != null) {
       try {
         final List<dynamic> decoded = jsonDecode(jsonString);
-        _followedTeams = decoded
+        return List.unmodifiable(decoded
             .map((item) => FollowedClub.fromJson(item as Map<String, dynamic>))
-            .toList();
-        notifyListeners();
+            .toList());
       } catch (e) {
         developer.log('Error loading followed clubs: $e');
-        _loadDefaults();
       }
-    } else {
-      _loadDefaults();
     }
+
+    final defaults = List<FollowedClub>.unmodifiable(navigationItems);
+    unawaited(_saveToStorage(defaults).catchError((Object error, StackTrace stack) {
+      developer.log('Error saving default followed clubs', error: error, stackTrace: stack);
+    }));
+    return defaults;
   }
 
-  void _loadDefaults() {
-    _followedTeams = navigationItems;
-    _saveToStorage();
-  }
-
-  Future<void> _saveToStorage() async {
+  Future<void> _saveToStorage(List<FollowedClub> teams) async {
     final jsonString = jsonEncode(
-      _followedTeams.map((c) => c.toJson()).toList(),
+      teams.map((c) => c.toJson()).toList(),
     );
-    await _prefs.setString(_storageKey, jsonString);
+    await ref.read(followedTeamsPreferencesProvider).setString(_storageKey, jsonString);
   }
 
   Future<void> addClub(FollowedClub club) async {
-    _followedTeams = [..._followedTeams, club];
-    await _saveToStorage();
-    notifyListeners();
+    state = List.unmodifiable([...state, club]);
+    await _saveToStorage(state);
   }
 
   Future<void> removeClub(int index) async {
-    _followedTeams = [..._followedTeams]..removeAt(index);
-    await _saveToStorage();
-    notifyListeners();
+    state = List.unmodifiable([...state]..removeAt(index));
+    await _saveToStorage(state);
   }
 
   Future<void> updateClub(int index, FollowedClub club) async {
-    _followedTeams = [
-      for (int i = 0; i < _followedTeams.length; i++)
-        if (i == index) club else _followedTeams[i],
-    ];
-    await _saveToStorage();
-    notifyListeners();
+    state = List.unmodifiable([
+      for (int i = 0; i < state.length; i++)
+        if (i == index) club else state[i],
+    ]);
+    await _saveToStorage(state);
   }
 
   Future<void> reorderClub(int oldIndex, int newIndex) async {
-    final item = _followedTeams.removeAt(oldIndex);
+    final teams = [...state];
+    final item = teams.removeAt(oldIndex);
     final adjustedIndex = oldIndex < newIndex ? newIndex - 1 : newIndex;
-    _followedTeams.insert(adjustedIndex, item);
-    notifyListeners();
-    await _saveToStorage();
+    teams.insert(adjustedIndex, item);
+    state = List.unmodifiable(teams);
+    await _saveToStorage(state);
   }
 }
 

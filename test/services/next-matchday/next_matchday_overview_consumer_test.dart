@@ -16,17 +16,17 @@ import 'package:nuliga_app/services/matches/next-matches/model/future_match.dart
 import 'package:nuliga_app/services/shared/date.dart';
 import 'package:provider/provider.dart' as legacy;
 
-class FakeFollowedTeams extends FollowedTeamsProvider {
+class FakeFollowedTeams extends FollowedTeamsNotifier {
   FakeFollowedTeams(this.teams);
 
   List<FollowedClub> teams;
 
   @override
-  List<FollowedClub> get followedTeams => teams;
+  List<FollowedClub> build() => teams;
 
   void update(List<FollowedClub> value) {
     teams = value;
-    notifyListeners();
+    state = value;
   }
 }
 
@@ -66,13 +66,8 @@ MatchdayOverview day(DateTime date, FollowedClub team, String opponent) =>
       ],
     );
 
-Widget page(FakeFollowedTeams teams) => legacy.MultiProvider(
-  providers: [
-    legacy.ChangeNotifierProvider<FollowedTeamsProvider>.value(value: teams),
-    legacy.ChangeNotifierProvider<LocalizationProvider>(
-      create: (_) => LocalizationProvider(),
-    ),
-  ],
+Widget page() => legacy.ChangeNotifierProvider<LocalizationProvider>(
+  create: (_) => LocalizationProvider(),
   child: const MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -85,13 +80,14 @@ void main() {
     tester,
   ) async {
     final service = FakeMatchdayService();
+    final firstTeam = team('First team');
+    final followed = FakeFollowedTeams([firstTeam]);
     final container = ProviderContainer(
       overrides: [
         nextMatchdayOverviewServiceProvider.overrideWithValue(service),
+        followedTeamsProvider.overrideWith(() => followed),
       ],
     );
-    final firstTeam = team('First team');
-    final followed = FakeFollowedTeams([firstTeam]);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day, 12);
     final days = [
@@ -101,7 +97,7 @@ void main() {
     ];
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(container: container, child: page(followed)),
+      UncontrolledProviderScope(container: container, child: page()),
     );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(service.calls, hasLength(1));
@@ -154,20 +150,20 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     container.dispose();
-    followed.dispose();
   });
 
   testWidgets('shows errors and empty results separately', (tester) async {
     final service = FakeMatchdayService();
+    final followed = FakeFollowedTeams([team('First team')]);
     final container = ProviderContainer(
       retry: (retryCount, error) => null,
       overrides: [
         nextMatchdayOverviewServiceProvider.overrideWithValue(service),
+        followedTeamsProvider.overrideWith(() => followed),
       ],
     );
-    final followed = FakeFollowedTeams([team('First team')]);
     await tester.pumpWidget(
-      UncontrolledProviderScope(container: container, child: page(followed)),
+      UncontrolledProviderScope(container: container, child: page()),
     );
     service.requests[0].completeError(StateError('failed'));
     await tester.pumpAndSettle();
@@ -183,6 +179,5 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox.shrink());
     container.dispose();
-    followed.dispose();
   });
 }

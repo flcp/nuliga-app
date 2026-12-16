@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nuliga_app/localization/app_localizations.dart';
 import 'package:nuliga_app/pages/settings/localization_dropdown_menu.dart';
 import 'package:nuliga_app/pages/settings/settings_group.dart';
 import 'package:nuliga_app/pages/shared/constants.dart';
-import 'package:provider/provider.dart';
 import 'package:nuliga_app/services/followed-teams/followed_teams_provider.dart';
 import 'club_edit_dialog.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final localization = AppLocalizations.of(context)!;
+    final teams = ref.watch(followedTeamsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -20,9 +21,7 @@ class SettingsPage extends StatelessWidget {
         elevation: 0,
         title: Text(localization.settings),
       ),
-      body: Consumer<FollowedTeamsProvider>(
-        builder: (context, provider, child) {
-          return ListView(
+      body: ListView(
             padding: const EdgeInsets.all(Constants.pagePadding),
             children: [
               SettingsGroup(
@@ -32,17 +31,17 @@ class SettingsPage extends StatelessWidget {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     onReorder: (oldIndex, newIndex) {
-                      provider.reorderClub(oldIndex, newIndex);
+                      ref.read(followedTeamsProvider.notifier).reorderClub(oldIndex, newIndex);
                     },
-                    children: List.generate(provider.followedTeams.length, (
+                    children: List.generate(teams.length, (
                       index,
                     ) {
-                      final club = provider.followedTeams[index];
+                      final club = teams[index];
                       return Dismissible(
                         direction: DismissDirection.endToStart,
                         key: Key(club.name + club.rankingTableUrl),
                         onDismissed: (_) {
-                          provider.removeClub(index);
+                          ref.read(followedTeamsProvider.notifier).removeClub(index);
                         },
                         background: Padding(
                           padding: const EdgeInsets.all(
@@ -64,8 +63,9 @@ class SettingsPage extends StatelessWidget {
                                 builder: (context) => ClubEditPage(club: club),
                               ),
                             );
+                            if (!context.mounted) return;
                             if (result != null) {
-                              if (provider.followedTeams.indexed
+                              if (ref.read(followedTeamsProvider).indexed
                                   .where((tuple) => tuple.$1 != index)
                                   .any(
                                     (tuple) =>
@@ -87,7 +87,7 @@ class SettingsPage extends StatelessWidget {
                                 return;
                               }
 
-                              provider.updateClub(index, result);
+                              ref.read(followedTeamsProvider.notifier).updateClub(index, result);
                             }
                           },
                           child: ListTile(
@@ -111,8 +111,9 @@ class SettingsPage extends StatelessWidget {
                           builder: (context) => const ClubEditPage(),
                         ),
                       );
+                      if (!context.mounted) return;
                       if (result != null) {
-                        if (provider.followedTeams.any(
+                        if (ref.read(followedTeamsProvider).any(
                           (club) =>
                               club.name == result.name &&
                               club.rankingTableUrl == result.rankingTableUrl,
@@ -126,7 +127,7 @@ class SettingsPage extends StatelessWidget {
                           }
                           return;
                         }
-                        provider.addClub(result);
+                        ref.read(followedTeamsProvider.notifier).addClub(result);
                       }
                     },
                     icon: const Icon(Icons.add),
@@ -140,8 +141,6 @@ class SettingsPage extends StatelessWidget {
                 children: [LocalizationDropdownMenu()],
               ),
             ],
-          );
-        },
       ),
     );
   }

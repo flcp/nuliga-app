@@ -11,7 +11,6 @@ import 'package:nuliga_app/services/followed-teams/followed_teams_provider.dart'
 import 'package:nuliga_app/services/matches/next-matchday/model/matchday_overview.dart';
 import 'package:nuliga_app/services/matches/next-matchday/model/merged_team_match.dart';
 import 'package:nuliga_app/services/matches/next-matchday/next_matchday_overview_riverpod.dart';
-import 'package:provider/provider.dart';
 import 'package:nuliga_app/services/shared/date.dart';
 
 class NextMatchdayOverviewPage extends ConsumerWidget {
@@ -19,7 +18,7 @@ class NextMatchdayOverviewPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final teams = context.watch<FollowedTeamsProvider>().followedTeams;
+    final teams = ref.watch(followedTeamsProvider);
     final query = NextMatchdayQuery(teams);
     final matchdays = ref.watch(nextMatchdayOverviewProvider(query));
 
